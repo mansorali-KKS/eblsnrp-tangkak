@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * FAIL 5: app.js (Logik Utama SPA Pelancar PWA)
+ * FAIL 5: app.js (Logik Utama SPA Pelancar PWA — Versi Bebas Nested Quotes)
  * PROJEK: e-BLSNRP PKD Tangkak — Pemantauan Kelayakan BLS & NRP
  * ============================================================================
  * Stack  : Vanilla JavaScript + Bootstrap 5 + SweetAlert2
@@ -12,11 +12,11 @@
 "use strict";
 
 /* ==========================================================================
-   1. KONFIGURASI UTAMA PELANCAR (TAMPAL URL /exec ANDA DI SINI NANTI)
+   1. KONFIGURASI UTAMA PELANCAR (TAMPAL URL /exec ANDA DI BARIS 19)
    ========================================================================== */
 const LAUNCHER_CONFIG = Object.freeze({
-  // Gantikan teks PAUTAN_WEBAPP_EXEC di bawah dengan URL penuh .../exec WebApp GAS anda
-  WEBAPP_EXEC_URL: "https://script.google.com/macros/s/AKfycbwU3awQHwY7rWkbA6eBz74W5nfo2we28VH6twzCZtoiWMA6mqU5iLq8f5Cb_AzUMHli/exec",
+  // Pastikan URL berada di dalam tanda petik "..." dan diakhiri tanda koma (,)
+  WEBAPP_EXEC_URL: "PAUTAN_WEBAPP_EXEC",
 
   // Pautan Portal Lobi Rasmi Google Sites (moh.gov.my)
   OFFICIAL_PORTAL_URL: "https://sites.google.com/moh.gov.my/blspkdtangkak/bls-pkd-tangkak",
@@ -26,7 +26,7 @@ const LAUNCHER_CONFIG = Object.freeze({
   VALIDITY_YEARS: 2,
   NEAR_EXPIRY_MONTHS: 6,
   TARGET_YEAR: 2027,
-  VERSION: "1.0.0"
+  VERSION: "1.0.1"
 });
 
 /* ==========================================================================
@@ -105,7 +105,7 @@ const UI_STATE = {
     sortField: "id",
     sortAsc: true,
     currentPage: 1,
-    pageSize: 5
+    pageSize: 6
   }
 };
 
@@ -123,16 +123,15 @@ document.addEventListener("DOMContentLoaded", function () {
     registerServiceWorker();
     renderFacilitiesTable();
     updateWizardUI();
-    hideLoading();
   } catch (err) {
     console.error("[e-BLSNRP Init Error]:", err);
+  } finally {
     hideLoading();
   }
 });
 
 /**
- * Pastikan Loading Overlay ditutup semula jika pengguna menekan butang 'Back'
- * selepas berpindah ke halaman WebApp /exec pada pelayar mudah alih.
+ * Pastikan Loading Overlay ditutup semula apabila pengguna kembali (Back) ke halaman ini
  */
 window.addEventListener("pageshow", function () {
   hideLoading();
@@ -142,9 +141,6 @@ window.addEventListener("pageshow", function () {
    5. UTILITI KESELAMATAN, SANITASI, LOADING & SWEETALERT2
    ========================================================================== */
 
-/**
- * Melindungi paparan HTML daripada suntikan skrip (XSS)
- */
 function escapeHtml(rawValue) {
   if (rawValue === null || rawValue === undefined) return "";
   return String(rawValue)
@@ -155,17 +151,11 @@ function escapeHtml(rawValue) {
     .replace(/'/g, "'");
 }
 
-/**
- * Membersihkan input teks pengguna pada borang
- */
 function sanitizeText(inputValue) {
   if (inputValue === null || inputValue === undefined) return "";
   return String(inputValue).replace(/<[^>]*>?/gm, "").trim();
 }
 
-/**
- * Memaparkan Loading Overlay (z-index: 10000)
- */
 function showLoading(message) {
   const overlay = document.getElementById("loading-overlay");
   const msgEl = document.getElementById("loading-message");
@@ -177,9 +167,6 @@ function showLoading(message) {
   }
 }
 
-/**
- * Menyembunyikan Loading Overlay
- */
 function hideLoading() {
   const overlay = document.getElementById("loading-overlay");
   if (overlay) {
@@ -187,9 +174,6 @@ function hideLoading() {
   }
 }
 
-/**
- * Dialog maklum balas seragam menggunakan SweetAlert2 (menggantikan alert())
- */
 function showAlert(iconType, titleText, bodyHtml) {
   if (typeof Swal === "undefined") return;
   Swal.fire({
@@ -201,9 +185,6 @@ function showAlert(iconType, titleText, bodyHtml) {
   });
 }
 
-/**
- * Notifikasi Toast ringkas di penjuru atas kanan menggunakan SweetAlert2
- */
 function showToast(iconType, titleText) {
   if (typeof Swal === "undefined") return;
   Swal.fire({
@@ -222,7 +203,6 @@ function showToast(iconType, titleText) {
    ========================================================================== */
 
 function bindNavigationEvents() {
-  // Pautan navigasi pada Sidebar Desktop/Tablet & Offcanvas Mobile
   const navLinks = document.querySelectorAll(".js-nav-link");
   navLinks.forEach(function (link) {
     link.addEventListener("click", function (event) {
@@ -234,16 +214,12 @@ function bindNavigationEvents() {
     });
   });
 
-  // Butang toggle Sidebar pada Desktop & Tablet
   const btnSidebarToggle = document.getElementById("btn-toggle-sidebar");
   if (btnSidebarToggle) {
     btnSidebarToggle.addEventListener("click", toggleResponsiveSidebar);
   }
 }
 
-/**
- * Menukar seksyen kandungan utama secara SPA tanpa reload halaman
- */
 function navigateSection(sectionId) {
   const allSections = document.querySelectorAll(".spa-section");
   const targetEl = document.getElementById(sectionId);
@@ -255,14 +231,12 @@ function navigateSection(sectionId) {
   targetEl.classList.remove("d-none");
   UI_STATE.activeSection = sectionId;
 
-  // Kemas kini status aktif pada semua menu Sidebar & Offcanvas
   const navLinks = document.querySelectorAll(".js-nav-link");
   navLinks.forEach(function (link) {
     const isMatch = link.getAttribute("data-section") === sectionId;
     link.classList.toggle("active", isMatch);
   });
 
-  // Tutup Offcanvas Mobile secara automatik selepas item menu dipilih
   const mobileOffcanvasEl = document.getElementById("mobileSidebar");
   if (mobileOffcanvasEl && typeof bootstrap !== "undefined") {
     const instance = bootstrap.Offcanvas.getInstance(mobileOffcanvasEl);
@@ -271,14 +245,10 @@ function navigateSection(sectionId) {
     }
   }
 
-  // Tutup Sidebar pengembangan sementara pada mod Tablet
   document.body.classList.remove("tablet-sidebar-expanded");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-/**
- * Mengawal pengembangan/pengecilan Sidebar mengikut saiz skrin peranti
- */
 function toggleResponsiveSidebar() {
   const viewportWidth = window.innerWidth;
   if (viewportWidth >= 992) {
@@ -292,9 +262,6 @@ function toggleResponsiveSidebar() {
    7. PELANCAR UTAMA KE WEBAPP GOOGLE APPS SCRIPT (/exec) & PORTAL RASMI
    ========================================================================== */
 
-/**
- * Menyemak konfigurasi URL /exec dan status internet sebelum membuka sistem utama
- */
 function launchMainWebApp(openNewTab) {
   try {
     if (!navigator.onLine) {
@@ -316,19 +283,17 @@ function launchMainWebApp(openNewTab) {
       showAlert(
         "warning",
         "Pautan WebApp (/exec) Belum Ditetapkan",
-        "Sila buka fail <code>app.js</code> dan gantikan nilai <code>PAUTAN_WEBAPP_EXEC</code> pada pemalar <code>LAUNCHER_CONFIG.WEBAPP_EXEC_URL</code> dengan URL penuh <strong>/exec</strong> Google Apps Script anda."
+        "Sila buka fail <code>app.js</code> pada baris 19 dan gantikan nilai <code>PAUTAN_WEBAPP_EXEC</code> dengan URL penuh <strong>/exec</strong> Google Apps Script anda."
       );
       return;
     }
 
-    // Jika dibuka dalam tab baharu pada Desktop
     if (openNewTab && !UI_STATE.isInstalledStandalone) {
       window.open(targetUrl, "_blank", "noopener,noreferrer");
       showToast("success", "Sistem e-BLSNRP dibuka pada tab baharu");
       return;
     }
 
-    // Navigasi skrin penuh yang lancar (sesuai untuk PWA pada telefon pintar)
     showLoading("Menghubungkan ke Sistem e-BLSNRP PKD Tangkak...");
     setTimeout(function () {
       window.location.href = targetUrl;
@@ -340,9 +305,6 @@ function launchMainWebApp(openNewTab) {
   }
 }
 
-/**
- * Membuka Portal Lobi Rasmi Google Sites (moh.gov.my)
- */
 function openOfficialPortal() {
   if (!navigator.onLine) {
     showAlert("warning", "Tiada Sambungan Internet", "Sila aktifkan capaian internet terlebih dahulu.");
@@ -373,14 +335,12 @@ function initPwaInstallManager() {
   UI_STATE.isInstalledStandalone = detectStandaloneMode();
   updatePwaInstallButtons();
 
-  // Tangkap acara pemasangan asli pada Android Chrome / Microsoft Edge / Desktop Chrome
   window.addEventListener("beforeinstallprompt", function (event) {
     event.preventDefault();
     UI_STATE.deferredInstallPrompt = event;
     updatePwaInstallButtons();
   });
 
-  // Kesan apabila aplikasi selesai dipasang ke skrin utama
   window.addEventListener("appinstalled", function () {
     UI_STATE.deferredInstallPrompt = null;
     UI_STATE.isInstalledStandalone = true;
@@ -415,17 +375,13 @@ function updatePwaInstallButtons() {
     if (UI_STATE.deferredInstallPrompt) {
       statusEl.innerHTML = '<i class="bi bi-download text-info me-1"></i>Sedia dipasang terus ke skrin utama peranti ini';
     } else if (isIosDevice()) {
-      statusEl.innerHTML = '<i class="bi bi-apple text-light me-1"></i>Peranti iOS dikesan — guna menu Share > Add to Home Screen';
+      statusEl.innerHTML = '<i class="bi bi-apple text-light me-1"></i>Peranti iOS dikesan — guna menu Share dan pilih Add to Home Screen';
     } else {
       statusEl.innerHTML = '<i class="bi bi-phone text-light me-1"></i>Menyokong pemasangan pantas pada Android, iPhone & Komputer';
     }
   }
 }
 
-/**
- * Mencetuskan pemasangan PWA secara automatik (Android/Chrome) atau memaparkan
- * panduan khusus mengikut peranti menggunakan SweetAlert2.
- */
 function triggerPwaInstall() {
   if (UI_STATE.isInstalledStandalone) {
     showAlert(
@@ -436,7 +392,6 @@ function triggerPwaInstall() {
     return;
   }
 
-  // Jika pelayar menyediakan prompt pemasangan asli (Android / Chrome / Edge)
   if (UI_STATE.deferredInstallPrompt) {
     const promptEvent = UI_STATE.deferredInstallPrompt;
     promptEvent.prompt();
@@ -454,49 +409,41 @@ function triggerPwaInstall() {
     return;
   }
 
-  // Jika pengguna membuka daripada iPhone / iPad (Safari)
   if (isIosDevice()) {
     showIosInstallGuide();
     return;
   }
 
-  // Panduan umum bagi pelayar lain
-  showAlert(
-    "info",
-    "Cara Pasang ke Skrin Utama",
-    '<div class="text-start small">' +
-      '<p class="mb-2">Untuk memasang ikon <strong>e-BLSNRP</strong> pada peranti ini:</p>' +
-      '<ol class="mb-0 ps-3">' +
-        '<li class="mb-1">Klik ikon menu pelayar <strong>(⋮)</strong> di penjuru kanan atas Google Chrome atau Microsoft Edge.</li>' +
-        '<li class="mb-1">Pilih <strong>"Install app"</strong> atau <strong>"Add to Home screen"</strong>.</li>' +
-        '<li>Sahkan dengan menekan butang <strong>Install / Pasang</strong>.</li>' +
-      "</ol>" +
+  const guideHtml = [
+    '<div class="text-start small">',
+    '<p class="mb-2">Untuk memasang ikon <strong>e-BLSNRP</strong> pada peranti ini:</p>',
+    '<ol class="mb-0 ps-3">',
+    '<li class="mb-1">Klik ikon menu tiga titik di penjuru kanan atas Google Chrome atau Microsoft Edge.</li>',
+    '<li class="mb-1">Pilih menu <strong>Install app</strong> atau <strong>Add to Home screen</strong>.</li>',
+    "<li>Sahkan dengan menekan butang <strong>Install / Pasang</strong>.</li>",
+    "</ol>",
     "</div>"
-  );
+  ].join("");
+
+  showAlert("info", "Cara Pasang ke Skrin Utama", guideHtml);
 }
 
-/**
- * Panduan visual langkah demi langkah khas untuk pengguna iPhone / iPad (Safari)
- */
 function showIosInstallGuide() {
-  showAlert(
-    "info",
-    "Pemasangan di iPhone / iPad",
-    '<div class="text-start small">' +
-      '<p class="mb-2">Pelayar Safari iOS menggunakan langkah manual yang sangat mudah:</p>' +
-      '<ol class="mb-2 ps-3">' +
-        '<li class="mb-2">Pastikan halaman ini dibuka menggunakan pelayar <strong>Safari</strong>.</li>' +
-        '<li class="mb-2">Tekan butang <strong>Share / Kongsi</strong> <i class="bi bi-box-arrow-up text-primary fw-bold"></i> di bar bawah (atau atas) skrin.</li>' +
-        '<li class="mb-2">Tatal ke bawah dan pilih <strong>"Add to Home Screen"</strong> <i class="bi bi-plus-square text-primary"></i>.</li>' +
-        '<li>Tekan <strong>"Add"</strong> di penjuru kanan atas. Ikon <strong>e-BLSNRP</strong> akan muncul pada skrin utama anda!</li>' +
-      "</ol>" +
+  const iosHtml = [
+    '<div class="text-start small">',
+    '<p class="mb-2">Pelayar Safari iOS menggunakan langkah manual yang mudah:</p>',
+    '<ol class="mb-2 ps-3">',
+    '<li class="mb-2">Pastikan halaman ini dibuka menggunakan pelayar <strong>Safari</strong>.</li>',
+    '<li class="mb-2">Tekan butang <strong>Share / Kongsi</strong> <i class="bi bi-box-arrow-up text-primary fw-bold"></i> pada bar pelayar.</li>',
+    '<li class="mb-2">Tatal ke bawah dan pilih <strong>Add to Home Screen</strong> <i class="bi bi-plus-square text-primary"></i>.</li>',
+    "<li>Tekan <strong>Add</strong> di penjuru kanan atas. Ikon <strong>e-BLSNRP</strong> akan muncul pada skrin utama anda!</li>",
+    "</ol>",
     "</div>"
-  );
+  ].join("");
+
+  showAlert("info", "Pemasangan di iPhone / iPad", iosHtml);
 }
 
-/**
- * Pendaftaran Service Worker (sw.js) untuk membolehkan pemasangan PWA
- */
 function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) {
     return;
@@ -506,7 +453,6 @@ function registerServiceWorker() {
     navigator.serviceWorker
       .register("./sw.js")
       .then(function (registration) {
-        // Kesan sekiranya terdapat kemas kini versi baharu sw.js
         registration.addEventListener("updatefound", function () {
           const newWorker = registration.installing;
           if (!newWorker) return;
@@ -525,9 +471,6 @@ function registerServiceWorker() {
   });
 }
 
-/**
- * Memantau perubahan status talian internet secara langsung
- */
 function bindNetworkEvents() {
   updateNetworkBadge();
   window.addEventListener("online", function () {
@@ -580,16 +523,39 @@ function bindTableEvents() {
   if (pageSizeSelect) {
     pageSizeSelect.addEventListener("change", function (e) {
       const parsed = parseInt(e.target.value, 10);
-      UI_STATE.table.pageSize = !isNaN(parsed) && parsed > 0 ? parsed : 5;
+      UI_STATE.table.pageSize = !isNaN(parsed) && parsed > 0 ? parsed : 6;
       UI_STATE.table.currentPage = 1;
       renderFacilitiesTable();
     });
   }
+
+  // Delegasi klik butang Butiran Fasiliti tanpa tanda petik bersarang
+  const tbody = document.getElementById("facility-table-body");
+  if (tbody) {
+    tbody.addEventListener("click", function (e) {
+      const detailBtn = e.target.closest("[data-fac-id]");
+      if (detailBtn) {
+        const facId = detailBtn.getAttribute("data-fac-id");
+        openFacilityDetailModal(facId);
+      }
+    });
+  }
+
+  // Delegasi klik butang Pagination
+  const paginationEl = document.getElementById("facility-pagination");
+  if (paginationEl) {
+    paginationEl.addEventListener("click", function (e) {
+      const pageBtn = e.target.closest("[data-page]");
+      if (pageBtn && !pageBtn.parentElement.classList.contains("disabled")) {
+        const targetPage = parseInt(pageBtn.getAttribute("data-page"), 10);
+        if (!isNaN(targetPage) && targetPage >= 1) {
+          goFacilityPage(targetPage);
+        }
+      }
+    });
+  }
 }
 
-/**
- * Menyusun kolum jadual apabila tajuk kolum diklik
- */
 function sortFacilitiesBy(fieldName) {
   if (UI_STATE.table.sortField === fieldName) {
     UI_STATE.table.sortAsc = !UI_STATE.table.sortAsc;
@@ -600,34 +566,26 @@ function sortFacilitiesBy(fieldName) {
   renderFacilitiesTable();
 }
 
-/**
- * Menukar halaman jadual (Pagination)
- */
 function goFacilityPage(pageNumber) {
   UI_STATE.table.currentPage = pageNumber;
   renderFacilitiesTable();
 }
 
-/**
- * Merender baris jadual 6 Klinik Kesihatan beserta maklumat halaman
- */
 function renderFacilitiesTable() {
   const tbody = document.getElementById("facility-table-body");
   const infoEl = document.getElementById("facility-table-info");
   const paginationEl = document.getElementById("facility-pagination");
   if (!tbody) return;
 
-  // 1. Tapisan carian & zon
   const filtered = FACILITIES_DIRECTORY.filter(function (item) {
     const matchZone = UI_STATE.table.zoneFilter === "ALL" || item.zone === UI_STATE.table.zoneFilter;
     if (!matchZone) return false;
 
     if (!UI_STATE.table.searchQuery) return true;
-    const haystack = (item.id + " " + item.code + " " + item.name + " " + item.zone + " " + item.kdScope).toLowerCase();
+    const haystack = [item.id, item.code, item.name, item.zone, item.kdScope].join(" ").toLowerCase();
     return haystack.indexOf(UI_STATE.table.searchQuery) !== -1;
   });
 
-  // 2. Susunan (Sorting)
   const field = UI_STATE.table.sortField;
   const dir = UI_STATE.table.sortAsc ? 1 : -1;
   filtered.sort(function (a, b) {
@@ -638,7 +596,6 @@ function renderFacilitiesTable() {
     return 0;
   });
 
-  // 3. Pengiraan Pagination
   const totalItems = filtered.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / UI_STATE.table.pageSize));
   if (UI_STATE.table.currentPage > totalPages) {
@@ -647,34 +604,33 @@ function renderFacilitiesTable() {
   const startIdx = (UI_STATE.table.currentPage - 1) * UI_STATE.table.pageSize;
   const pageItems = filtered.slice(startIdx, startIdx + UI_STATE.table.pageSize);
 
-  // 4. Render Baris HTML
   if (pageItems.length === 0) {
-    tbody.innerHTML =
-      '<tr><td colspan="6" class="text-center text-muted py-4">' +
-      '<i class="bi bi-inbox fs-4 d-block mb-1"></i>Tiada rekod fasiliti sepadan dengan carian.' +
-      "</td></tr>";
+    tbody.innerHTML = [
+      '<tr><td colspan="6" class="text-center text-muted py-4">',
+      '<i class="bi bi-inbox fs-4 d-block mb-1"></i>Tiada rekod fasiliti sepadan dengan carian.',
+      "</td></tr>"
+    ].join("");
   } else {
     tbody.innerHTML = pageItems
       .map(function (fac) {
-        return (
-          "<tr>" +
-            '<td class="fw-semibold text-primary">' + escapeHtml(fac.id) + "</td>" +
-            '<td><span class="badge text-bg-light border">' + escapeHtml(fac.code) + "</span></td>" +
-            '<td class="fw-semibold">' + escapeHtml(fac.name) + "</td>" +
-            "<td>" + escapeHtml(fac.kdScope) + "</td>" +
-            '<td><span class="badge text-bg-success">' + escapeHtml(fac.status) + "</span></td>" +
-            '<td class="text-end">' +
-              '<button type="button" class="btn btn-sm btn-outline-primary" onclick="openFacilityDetailModal(\'' + escapeHtml(fac.id) + '\')">' +
-                '<i class="bi bi-eye me-1"></i>Butiran' +
-              "</button>" +
-            "</td>" +
+        return [
+          "<tr>",
+          '<td class="fw-semibold text-primary">' + escapeHtml(fac.id) + "</td>",
+          '<td><span class="badge text-bg-light border">' + escapeHtml(fac.code) + "</span></td>",
+          '<td class="fw-semibold">' + escapeHtml(fac.name) + "</td>",
+          "<td>" + escapeHtml(fac.kdScope) + "</td>",
+          '<td><span class="badge text-bg-success">' + escapeHtml(fac.status) + "</span></td>",
+          '<td class="text-end">',
+          '<button type="button" class="btn btn-sm btn-outline-primary" data-fac-id="' + escapeHtml(fac.id) + '">',
+          '<i class="bi bi-eye me-1"></i>Butiran',
+          "</button>",
+          "</td>",
           "</tr>"
-        );
+        ].join("");
       })
       .join("");
   }
 
-  // 5. Kemas kini teks info rekod
   if (infoEl) {
     if (totalItems === 0) {
       infoEl.textContent = "Memaparkan 0 daripada 0 fasiliti";
@@ -684,37 +640,35 @@ function renderFacilitiesTable() {
     }
   }
 
-  // 6. Render butang Pagination
   if (paginationEl) {
-    let pageHtml = "";
+    const pagesMarkup = [];
     const prevDisabled = UI_STATE.table.currentPage <= 1 ? " disabled" : "";
-    pageHtml +=
+    pagesMarkup.push(
       '<li class="page-item' + prevDisabled + '">' +
-        '<button type="button" class="page-link" onclick="goFacilityPage(' + (UI_STATE.table.currentPage - 1) + ')">Sebelumnya</button>' +
-      "</li>";
+        '<button type="button" class="page-link" data-page="' + (UI_STATE.table.currentPage - 1) + '">Sebelumnya</button>' +
+      "</li>"
+    );
 
     for (let p = 1; p <= totalPages; p++) {
       const activeCls = p === UI_STATE.table.currentPage ? " active" : "";
-      pageHtml +=
+      pagesMarkup.push(
         '<li class="page-item' + activeCls + '">' +
-          '<button type="button" class="page-link" onclick="goFacilityPage(' + p + ')">' + p + "</button>" +
-        "</li>";
+          '<button type="button" class="page-link" data-page="' + p + '">' + p + "</button>" +
+        "</li>"
+      );
     }
 
     const nextDisabled = UI_STATE.table.currentPage >= totalPages ? " disabled" : "";
-    pageHtml +=
+    pagesMarkup.push(
       '<li class="page-item' + nextDisabled + '">' +
-        '<button type="button" class="page-link" onclick="goFacilityPage(' + (UI_STATE.table.currentPage + 1) + ')">Seterusnya</button>' +
-      "</li>";
+        '<button type="button" class="page-link" data-page="' + (UI_STATE.table.currentPage + 1) + '">Seterusnya</button>' +
+      "</li>"
+    );
 
-    paginationEl.innerHTML = pageHtml;
+    paginationEl.innerHTML = pagesMarkup.join("");
   }
 }
 
-/**
- * Membuka Bootstrap Modal Butiran Fasiliti dalam mod baca sahaja (.readonly-ui)
- * tanpa meletakkan atribut disabled pada setiap input.
- */
 function openFacilityDetailModal(facilityId) {
   const record = FACILITIES_DIRECTORY.find(function (f) {
     return f.id === facilityId;
@@ -734,7 +688,6 @@ function openFacilityDetailModal(facilityId) {
   setVal("modal-fac-policy", record.policy);
   setVal("modal-fac-status", record.status);
 
-  // Pastikan kontena borang menggunakan kelas CSS .readonly-ui
   const formContainer = document.getElementById("modal-fac-form");
   if (formContainer) {
     formContainer.classList.add("readonly-ui");
@@ -790,7 +743,6 @@ function bindWizardEvents() {
 }
 
 function handleWizardNext() {
-  // Validasi Langkah 1: Maklumat Jawatan, Fasiliti & Jenis Kursus
   if (UI_STATE.wizardStep === 1) {
     const jawatan = sanitizeText(getInputValue("wiz-jawatan"));
     const facility = sanitizeText(getInputValue("wiz-facility"));
@@ -811,7 +763,6 @@ function handleWizardNext() {
     return;
   }
 
-  // Validasi Langkah 2: Tarikh Kursus & Pengiraan Status 2 Tahun
   if (UI_STATE.wizardStep === 2) {
     const dateVal = sanitizeText(getInputValue("wiz-course-date"));
     if (!dateVal) {
@@ -856,9 +807,6 @@ function formatDateMalay(dateObj) {
   return day + "/" + month + "/" + year;
 }
 
-/**
- * Mengira tarikh luput (+2 tahun), tarikh amaran awal (-6 bulan), dan baki hari
- */
 function computeCourseValidityPreview() {
   const rawDate = sanitizeText(getInputValue("wiz-course-date"));
   const resultBox = document.getElementById("wiz-result-box");
@@ -883,7 +831,7 @@ function computeCourseValidityPreview() {
   const diffDays = Math.ceil((expiryDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
   const nearThresholdDays = Math.round(LAUNCHER_CONFIG.NEAR_EXPIRY_MONTHS * 30.44);
 
-  let statusLabel = "Valid ( Aktif )";
+  let statusLabel = "Valid (Aktif)";
   let badgeClass = "text-bg-success";
   if (diffDays < 0) {
     statusLabel = "Telah Luput";
@@ -930,11 +878,12 @@ function populateWizardFinalSummary() {
   const courseType = escapeHtml(sanitizeText(getInputValue("wiz-course-type")));
   const calc = UI_STATE.wizardComputed;
 
-  summaryEl.innerHTML =
-    '<div class="mb-1"><strong>Skim & Fasiliti:</strong> ' + jawatan + " — " + facility + "</div>" +
-    '<div class="mb-1"><strong>Jenis Sijil:</strong> Kursus ' + courseType + " (Tarikh: " + escapeHtml(calc.courseDateStr) + ")</div>" +
-    '<div class="mb-1"><strong>Tarikh Luput (2 Tahun):</strong> ' + escapeHtml(calc.expiryDateStr) + "</div>" +
-    '<div><strong>Status Semasa:</strong> <span class="badge ' + calc.badgeClass + '">' + escapeHtml(calc.statusLabel) + "</span></div>";
+  summaryEl.innerHTML = [
+    '<div class="mb-1"><strong>Skim & Fasiliti:</strong> ' + jawatan + " — " + facility + "</div>",
+    '<div class="mb-1"><strong>Jenis Sijil:</strong> Kursus ' + courseType + " (Tarikh: " + escapeHtml(calc.courseDateStr) + ")</div>",
+    '<div class="mb-1"><strong>Tarikh Luput (2 Tahun):</strong> ' + escapeHtml(calc.expiryDateStr) + "</div>",
+    '<div><strong>Status Semasa:</strong> <span class="badge ' + calc.badgeClass + '">' + escapeHtml(calc.statusLabel) + "</span></div>"
+  ].join("");
 }
 
 function setText(id, textValue) {
@@ -942,9 +891,6 @@ function setText(id, textValue) {
   if (el) el.textContent = textValue;
 }
 
-/**
- * Mengemas kini paparan Step Wizard beserta animasi fade Bootstrap dan butang Next / Previous
- */
 function updateWizardUI() {
   const step = UI_STATE.wizardStep;
 
@@ -964,7 +910,6 @@ function updateWizardUI() {
     if (pane) {
       if (i === step) {
         pane.classList.remove("d-none");
-        // Cetuskan animasi fade Bootstrap secara bersih
         setTimeout(function () {
           pane.classList.add("show");
         }, 15);
