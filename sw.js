@@ -15,7 +15,7 @@
 "use strict";
 
 // Tukar nombor versi ini (contoh: v1.0.1) setiap kali anda mengemas kini fail di GitHub Pages
-const CACHE_VERSION = "v1.0.0";
+const CACHE_VERSION = "v1.0.1";
 const STATIC_CACHE_NAME = "eblsnrp-pkd-tangkak-shell-" + CACHE_VERSION;
 
 // Senarai fail statik tempatan (laluan relatif './' agar serasi dengan subfolder GitHub Pages)

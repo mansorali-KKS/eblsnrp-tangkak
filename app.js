@@ -148,7 +148,7 @@ function escapeHtml(rawValue) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
-    .replace(/'/g, "'");
+    .replace(/'/g, "&#039;");
 }
 
 function sanitizeText(inputValue) {
@@ -831,14 +831,12 @@ function computeCourseValidityPreview() {
   today.setHours(0, 0, 0, 0);
 
   const diffDays = Math.ceil((expiryDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-  const nearThresholdDays = Math.round(LAUNCHER_CONFIG.NEAR_EXPIRY_MONTHS * 30.44);
-
   let statusLabel = "Valid (Aktif)";
   let badgeClass = "text-bg-success";
   if (diffDays < 0) {
     statusLabel = "Telah Luput";
     badgeClass = "text-bg-danger";
-  } else if (diffDays <= nearThresholdDays) {
+  } else if (today >= warningDate) {
     statusLabel = "Hampir Luput (Perlu Pembaharuan)";
     badgeClass = "text-bg-warning";
   }
