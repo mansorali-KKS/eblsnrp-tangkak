@@ -1,0 +1,564 @@
+/**
+ * ============================================================================
+ * FAIL 4: styles.css (Gaya Tema Rasmi & Susun Atur Responsif Mobile-First)
+ * PROJEK: e-BLSNRP PKD Tangkak — Pelancar Aplikasi PWA
+ * ============================================================================
+ * Skema Warna:
+ * - Body          : #f3f4f6
+ * - Sidebar       : #1e293b
+ * - Sidebar Hover : #334155
+ * - Primary       : #3b82f6
+ * - Card          : #ffffff
+ * - Input Border  : #cbd5e1
+ * ============================================================================
+ */
+
+/* ==========================================================================
+   1. PEMBOLEHUBAH TEMA GLOBAL (CSS CUSTOM PROPERTIES)
+   ========================================================================== */
+:root {
+  --bg-body: #f3f4f6;
+  --bg-sidebar: #1e293b;
+  --bg-sidebar-hover: #334155;
+  --color-primary: #3b82f6;
+  --color-primary-hover: #2563eb;
+  --bg-card: #ffffff;
+  --border-input: #cbd5e1;
+  --border-subtle: #e2e8f0;
+  --text-main: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Dimensi Kerangka Layout */
+  --topbar-height: 62px;
+  --sidebar-width: 256px;
+  --sidebar-collapsed-width: 74px;
+}
+
+/* ==========================================================================
+   2. TETAPAN ASAS HALAMAN & TIPOGRAFI
+   ========================================================================== */
+html,
+body {
+  height: 100%;
+  background-color: var(--bg-body);
+  color: var(--text-main);
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  text-decoration: none;
+}
+
+/* ==========================================================================
+   3. TOPBAR TETAP (BAHAGIAN ATAS)
+   ========================================================================== */
+.app-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--topbar-height);
+  background-color: var(--bg-card);
+  border-bottom: 1px solid var(--border-subtle);
+  z-index: 1030;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.topbar-brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 0.6rem;
+  background-color: var(--bg-sidebar);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.topbar-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.topbar-subtitle {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.2;
+}
+
+/* ==========================================================================
+   4. SIDEBAR TETAP (DESKTOP & TABLET) DAN OFFCANVAS (MOBILE)
+   ========================================================================== */
+.app-sidebar {
+  position: fixed;
+  top: var(--topbar-height);
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-width);
+  background-color: var(--bg-sidebar);
+  color: #f8fafc;
+  z-index: 1025;
+  display: none; /* Mobile-First: disembunyikan pada skrin < 768px (guna Offcanvas) */
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
+  overflow-x: hidden;
+  transition: width 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Gaya Offcanvas Mobile supaya sepadan dengan Sidebar Desktop */
+.offcanvas-sidebar {
+  background-color: var(--bg-sidebar);
+  color: #f8fafc;
+  width: 272px !important;
+}
+
+.offcanvas-sidebar .offcanvas-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-section-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #94a3b8;
+  padding: 0.85rem 1rem 0.35rem;
+  white-space: nowrap;
+}
+
+.sidebar-nav {
+  padding: 0.5rem 0.65rem;
+  list-style: none;
+  margin: 0;
+}
+
+.sidebar-nav .nav-item {
+  margin-bottom: 0.25rem;
+}
+
+.sidebar-nav .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.55rem;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.18s ease;
+  cursor: pointer;
+}
+
+.sidebar-nav .nav-link i {
+  font-size: 1.12rem;
+  width: 22px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.sidebar-nav .nav-link:hover,
+.sidebar-nav .nav-link:focus-visible {
+  background-color: var(--bg-sidebar-hover);
+  color: #ffffff;
+}
+
+.sidebar-nav .nav-link.active {
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 4px 10px rgba(59, 130, 246, 0.28);
+}
+
+.sidebar-footer {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.75rem;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   5. RUANG KANDUNGAN UTAMA (MAIN CONTENT — SPA)
+   ========================================================================== */
+.app-main {
+  margin-top: var(--topbar-height);
+  margin-left: 0; /* Mobile-First: lebar penuh */
+  min-height: calc(100vh - var(--topbar-height));
+  padding: 1rem;
+  transition: margin-left 0.25s ease;
+}
+
+/* Animasi peralihan halus antara seksyen SPA tanpa muat semula halaman */
+.spa-section {
+  animation: fadeInSpa 0.24s ease-out;
+}
+
+@keyframes fadeInSpa {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   6. KOMPONEN KAD, HERO PELANCAR & STATISTIC CARDS
+   ========================================================================== */
+.card,
+.app-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+
+/* Kad Hero Pelancar Utama */
+.hero-launcher-card {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  color: #ffffff;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: 0.9rem;
+  padding: 1.5rem;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+}
+
+.hero-app-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 1.1rem;
+  box-shadow: 0 6px 16px rgba(2, 6, 23, 0.45);
+  border: 2px solid rgba(59, 130, 246, 0.5);
+  flex-shrink: 0;
+}
+
+/* Statistic Cards pada Dashboard (3 - 4 Kad) */
+.stat-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  padding: 1.15rem;
+  height: 100%;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
+}
+
+.stat-icon-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+.stat-icon-box.theme-primary {
+  background-color: rgba(59, 130, 246, 0.12);
+  color: #2563eb;
+}
+
+.stat-icon-box.theme-success {
+  background-color: rgba(22, 163, 74, 0.12);
+  color: #16a34a;
+}
+
+.stat-icon-box.theme-warning {
+  background-color: rgba(217, 119, 6, 0.14);
+  color: #d97706;
+}
+
+.stat-icon-box.theme-danger {
+  background-color: rgba(225, 29, 72, 0.12);
+  color: #e11d48;
+}
+
+.stat-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.15;
+}
+
+.stat-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Kad Fasiliti 6 Klinik Kesihatan */
+.facility-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.7rem;
+  padding: 0.95rem 1rem;
+  height: 100%;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.facility-card:hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.08);
+}
+
+/* ==========================================================================
+   7. BORANG, BUTANG, STEP WIZARD & JADUAL RESPONSIF
+   ========================================================================== */
+.form-control,
+.form-select,
+.input-group-text {
+  border-color: var(--border-input);
+  font-size: 0.92rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.2);
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+/* Penunjuk Langkah (Step Wizard / Panduan Berperingkat) */
+.wizard-steps {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.wizard-step-pill {
+  flex: 1 1 160px;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border-input);
+  background-color: #f8fafc;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.wizard-step-pill.active {
+  border-color: var(--color-primary);
+  background-color: rgba(59, 130, 246, 0.08);
+  color: var(--color-primary-hover);
+}
+
+.wizard-step-pill.completed {
+  border-color: #16a34a;
+  background-color: rgba(22, 163, 74, 0.08);
+  color: #15803d;
+}
+
+.wizard-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: #cbd5e1;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wizard-step-pill.active .wizard-step-num {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.wizard-step-pill.completed .wizard-step-num {
+  background-color: #16a34a;
+  color: #ffffff;
+}
+
+/* Jadual Bootstrap Responsif */
+.table-custom {
+  margin-bottom: 0;
+  vertical-align: middle;
+  font-size: 0.9rem;
+}
+
+.table-custom thead th {
+  background-color: #f8fafc;
+  color: var(--text-secondary);
+  font-size: 0.77rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--border-input);
+  padding: 0.75rem 0.85rem;
+  white-space: nowrap;
+}
+
+.table-custom tbody td {
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sortable-th {
+  cursor: pointer;
+  user-select: none;
+}
+
+.sortable-th:hover {
+  color: var(--color-primary);
+}
+
+/* ==========================================================================
+   8. MOD BACA SAHAJA (.readonly-ui) & LOADING OVERLAY (WAJIB)
+   ========================================================================== */
+
+/* Mod Baca Sahaja tanpa atribut disabled pada setiap input */
+.readonly-ui {
+  opacity: 0.78;
+  pointer-events: none;
+  user-select: text;
+}
+
+/* Loading Overlay dengan Spinner Bootstrap & z-index: 10000 */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(2px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.loading-box {
+  background-color: var(--bg-card);
+  border-radius: 0.85rem;
+  padding: 1.5rem 2rem;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+  text-align: center;
+  max-width: 320px;
+  width: 100%;
+}
+
+/* ==========================================================================
+   9. MEDIA QUERIES RESPONSIF (MOBILE, TABLET & DESKTOP)
+   ========================================================================== */
+
+/* A. TELEFON PINTAR (Android & iPhone: < 768px) */
+@media (max-width: 767.98px) {
+  .app-main {
+    padding: 0.85rem;
+  }
+
+  .hero-launcher-card {
+    padding: 1.2rem;
+  }
+
+  /* Sasaran sentuhan mesra jari (touch-friendly) */
+  .btn,
+  .form-control,
+  .form-select,
+  .sidebar-nav .nav-link {
+    min-height: 44px;
+  }
+
+  /* Pastikan elemen kumpulan borang menjadi satu kolum penuh pada skrin sempit */
+  .mobile-stack > [class*="col-"] {
+    width: 100%;
+  }
+}
+
+/* B. TABLET (768px hingga 991.98px) — Sidebar Collapse secara lalai */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .app-sidebar {
+    display: flex;
+    width: var(--sidebar-collapsed-width);
+  }
+
+  .app-main {
+    margin-left: var(--sidebar-collapsed-width);
+    padding: 1.25rem;
+  }
+
+  /* Sembunyikan teks menu apabila Sidebar dalam keadaan Collapse */
+  body:not(.tablet-sidebar-expanded) .app-sidebar .nav-text,
+  body:not(.tablet-sidebar-expanded) .app-sidebar .sidebar-section-label,
+  body:not(.tablet-sidebar-expanded) .app-sidebar .sidebar-footer-text {
+    display: none;
+  }
+
+  body:not(.tablet-sidebar-expanded) .app-sidebar .nav-link {
+    justify-content: center;
+    padding: 0.7rem;
+  }
+
+  /* Apabila pengguna menekan butang toggle pada Tablet, kembangkan Sidebar di atas ruang kandungan */
+  body.tablet-sidebar-expanded .app-sidebar {
+    width: var(--sidebar-width);
+    box-shadow: 6px 0 24px rgba(15, 23, 42, 0.25);
+  }
+}
+
+/* C. DESKTOP (>= 992px) — Sidebar Tetap (Fixed) dengan sokongan Collapse manual */
+@media (min-width: 992px) {
+  .app-sidebar {
+    display: flex;
+    width: var(--sidebar-width);
+  }
+
+  .app-main {
+    margin-left: var(--sidebar-width);
+    padding: 1.5rem 1.75rem;
+  }
+
+  /* Keadaan apabila pengguna memilih untuk mengecilkan Sidebar pada Desktop */
+  body.sidebar-collapsed .app-sidebar {
+    width: var(--sidebar-collapsed-width);
+  }
+
+  body.sidebar-collapsed .app-main {
+    margin-left: var(--sidebar-collapsed-width);
+  }
+
+  body.sidebar-collapsed .app-sidebar .nav-text,
+  body.sidebar-collapsed .app-sidebar .sidebar-section-label,
+  body.sidebar-collapsed .app-sidebar .sidebar-footer-text {
+    display: none;
+  }
+
+  body.sidebar-collapsed .app-sidebar .nav-link {
+    justify-content: center;
+    padding: 0.7rem;
+  }
+}

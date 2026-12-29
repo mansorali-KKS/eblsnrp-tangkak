@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Penjana Ikon PNG PWA — e-BLSNRP PKD Tangkak</title>
+
+  <!-- Bootstrap 5.3 CSS & Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-body: #f3f4f6;
+      --bg-sidebar: #1e293b;
+      --bg-sidebar-hover: #334155;
+      --color-primary: #3b82f6;
+      --bg-card: #ffffff;
+      --border-input: #cbd5e1;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: #0f172a;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    .topbar-banner {
+      background-color: var(--bg-sidebar);
+      color: #ffffff;
+      padding: 1.1rem 1.25rem;
+      border-bottom: 3px solid var(--color-primary);
+    }
+
+    .card-custom {
+      background-color: var(--bg-card);
+      border: 1px solid #e2e8f0;
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .form-control,
+    .form-select {
+      border-color: var(--border-input);
+    }
+
+    .btn-primary {
+      background-color: var(--color-primary);
+      border-color: var(--color-primary);
+    }
+
+    .btn-primary:hover {
+      background-color: #2563eb;
+      border-color: #2563eb;
+    }
+
+    /* Kotak pratonton bercorak papan catur lembut untuk menunjukkan ketelusan bucu */
+    .canvas-preview-box {
+      background-color: #e2e8f0;
+      background-image:
+        linear-gradient(45deg, #cbd5e1 25%, transparent 25%),
+        linear-gradient(-45deg, #cbd5e1 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #cbd5e1 75%),
+        linear-gradient(-45deg, transparent 75%, #cbd5e1 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      border: 1px solid var(--border-input);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #canvas-512 {
+      width: 192px;
+      height: 192px;
+    }
+
+    #canvas-192 {
+      width: 128px;
+      height: 128px;
+    }
+
+    /* Loading Overlay mengikut piawaian UI */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.55);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay d-none">
+    <div class="bg-white p-4 rounded-3 shadow text-center">
+      <div class="spinner-border text-primary mb-2" role="status"></div>
+      <div id="loading-text" class="fw-semibold small text-dark">Menjana imej PNG...</div>
+    </div>
+  </div>
+
+  <!-- Header Utiliti -->
+  <header class="topbar-banner mb-4">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-heart-pulse-fill text-danger fs-4"></i>
+        <div>
+          <h1 class="h5 mb-0 fw-bold">Penjana Ikon PNG PWA — e-BLSNRP PKD Tangkak</h1>
+          <div class="small text-light opacity-75">Utiliti Luar Talian (192×192 px & 512×512 px)</div>
+        </div>
+      </div>
+      <span class="badge bg-primary">Luar Talian • Selamat</span>
+    </div>
+  </header>
+
+  <main class="container pb-5">
+    <div class="row g-4">
+
+      <!-- Panel Kawalan Kiri -->
+      <div class="col-12 col-lg-5">
+        <div class="card-custom p-4 h-100">
+          <h2 class="h6 fw-bold mb-3">
+            <i class="bi bi-sliders me-2 text-primary"></i>Tetapan Sumber Ikon
+          </h2>
+
+          <p class="small text-secondary mb-3">
+            Ikon rasmi <strong>e-BLSNRP</strong> telah dimuatkan secara automatik. Anda juga boleh memuat naik fail <code>icon.svg</code> sendiri jika telah diubah suai.
+          </p>
+
+          <!-- Pilihan Muat Naik SVG Tersuai -->
+          <div class="mb-3">
+            <label for="svg-file-input" class="form-label small fw-semibold">
+              Guna Fail <code>icon.svg</code> Sendiri (Pilihan)
+            </label>
+            <input type="file" id="svg-file-input" class="form-control form-control-sm" accept=".svg,image/svg+xml">
+          </div>
+
+          <!-- Pilihan Gaya Bucu untuk Keserasian iOS / Maskable -->
+          <div class="mb-4 p-3 bg-light rounded-3 border">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" role="switch" id="full-bleed-toggle">
+              <label class="form-check-label small fw-semibold" for="full-bleed-toggle">
+                Isi Latar Penuh (<code>#1e293b</code>) Tanpa Bucu Lutsinar
+              </label>
+            </div>
+            <div class="small text-muted mt-1">
+              Disyorkan jika ingin mengelakkan jalur hitam halus pada bucu ikon skrin utama iPhone (iOS) dan Android <em>maskable</em>.
+            </div>
+          </div>
+
+          <!-- Butang Tindakan Utama -->
+          <div class="d-grid gap-2">
+            <button type="button" id="btn-download-both" class="btn btn-primary fw-semibold py-2">
+              <i class="bi bi-download me-2"></i>Muat Turun Kedua-dua PNG
+            </button>
+            <button type="button" id="btn-reset-default" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>Kembali ke Ikon Asal e-BLSNRP
+            </button>
+          </div>
+
+          <hr class="my-4">
+
+          <div class="small text-secondary">
+            <div class="fw-semibold text-dark mb-1"><i class="bi bi-folder-check me-1 text-success"></i>Langkah Selepas Muat Turun:</div>
+            Letakkan kedua-dua fail <code>icon-192.png</code> dan <code>icon-512.png</code> di dalam folder yang sama dengan <code>icon.svg</code> dan <code>manifest.json</code>.
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Pratonton Kanan -->
+      <div class="col-12 col-lg-7">
+        <div class="card-custom p-4 h-100">
+          <h2 class="h6 fw-bold mb-3">
+            <i class="bi bi-eye me-2 text-primary"></i>Pratonton Hasil Render PNG
+          </h2>
+
+          <div class="row g-4 text-center align-items-end my-auto">
+            <!-- Pratonton 192x192 -->
+            <div class="col-12 col-md-6">
+              <div class="canvas-preview-box mb-2">
+                <canvas id="canvas-192" width="192" height="192"></canvas>
+              </div>
+              <div class="fw-bold small">icon-192.png</div>
+              <div class="text-muted small mb-2">Resolusi Sebenar: 192 × 192 px</div>
+              <button type="button" class="btn btn-outline-primary btn-sm" onclick="downloadSingleCanvas('canvas-192', 'icon-192.png')">
+                <i class="bi bi-file-earmark-arrow-down me-1"></i>Muat Turun 192px
+              </button>
+            </div>
+
+            <!-- Pratonton 512x512 -->
+            <div class="col-12 col-md-6">
+              <div class="canvas-preview-box mb-2">
+                <canvas id="canvas-512" width="512" height="512"></canvas>
+              </div>
+              <div class="fw-bold small">icon-512.png</div>
+              <div class="text-muted small mb-2">Resolusi Sebenar: 512 × 512 px</div>
+              <button type="button" class="btn btn-outline-primary btn-sm" onclick="downloadSingleCanvas('canvas-512', 'icon-512.png')">
+                <i class="bi bi-file-earmark-arrow-down me-1"></i>Muat Turun 512px
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Bootstrap 5 JS & SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <script>
+    "use strict";
+
+    /**
+     * Kod SVG rasmi e-BLSNRP PKD Tangkak (sama seperti Fail 1: icon.svg)
+     * Disimpan secara dalaman supaya boleh dirender terus walaupun dibuka melalui file://
+     */
+    const DEFAULT_EBLSNRP_SVG = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="heartGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#020617" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <rect x="20" y="20" width="472" height="472" rx="94" fill="none" stroke="#3b82f6" stroke-width="6" stroke-opacity="0.4"/>
+  <path d="M 256 362 C 256 362 114 278 114 188 C 114 139 153 104 198 104 C 226 104 246 118 256 138 C 266 118 286 104 314 104 C 359 104 398 139 398 188 C 398 278 256 362 256 362 Z" fill="url(#heartGrad)" filter="url(#softShadow)"/>
+  <path d="M 148 226 L 202 226 L 220 178 L 246 276 L 274 156 L 296 244 L 312 226 L 364 226" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="122" y="394" width="268" height="60" rx="30" fill="#3b82f6" filter="url(#softShadow)"/>
+  <text x="256" y="435" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="31" font-weight="700" letter-spacing="1.5" fill="#ffffff">e-BLSNRP</text>
+</svg>`.trim();
+
+    let currentSvgMarkup = DEFAULT_EBLSNRP_SVG;
+
+    document.addEventListener("DOMContentLoaded", function () {
+      renderAllCanvases(currentSvgMarkup);
+
+      // Pengendali muat naik fail SVG luaran
+      document.getElementById("svg-file-input").addEventListener("change", handleCustomSvgUpload);
+
+      // Pengendali suis latar penuh (Full Bleed)
+      document.getElementById("full-bleed-toggle").addEventListener("change", function () {
+        renderAllCanvases(currentSvgMarkup);
+      });
+
+      // Pengendali muat turun serentak
+      document.getElementById("btn-download-both").addEventListener("click", downloadBothIcons);
+
+      // Pengendali set semula ikon asal
+      document.getElementById("btn-reset-default").addEventListener("click", function () {
+        document.getElementById("svg-file-input").value = "";
+        currentSvgMarkup = DEFAULT_EBLSNRP_SVG;
+        renderAllCanvases(currentSvgMarkup);
+        showToast("Ikon Asal Dipulihkan");
+      });
+    });
+
+    function setLoading(isVisible, text) {
+      const overlay = document.getElementById("loading-overlay");
+      const label = document.getElementById("loading-text");
+      if (label && text) label.textContent = text;
+      if (overlay) overlay.classList.toggle("d-none", !isVisible);
+    }
+
+    function showToast(title) {
+      if (typeof Swal === "undefined") return;
+      Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon: "success",
+        title: title,
+        showConfirmButton: false,
+        timer: 2200,
+        timerProgressBar: true
+      });
+    }
+
+    /**
+     * Membaca fail .svg pilihan pengguna menggunakan FileReader
+     */
+    function handleCustomSvgUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const content = String(e.target.result || "").trim();
+        if (content.indexOf("<svg") === -1) {
+          Swal.fire({
+            icon: "error",
+            title: "Fail Tidak Sah",
+            text: "Sila pilih fail format .svg yang sah.",
+            confirmButtonColor: "#3b82f6"
+          });
+          return;
+        }
+        currentSvgMarkup = content;
+        renderAllCanvases(currentSvgMarkup);
+        showToast("Fail SVG Berjaya Dimuatkan");
+      };
+      reader.readAsText(file);
+    }
+
+    /**
+     * Melukis kod SVG ke atas kedua-dua elemen Canvas (192x192 dan 512x512)
+     */
+    function renderAllCanvases(svgString) {
+      setLoading(true, "Menyediakan pratonton PNG...");
+      const useFullBleed = document.getElementById("full-bleed-toggle").checked;
+      const encodedDataUri = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgString);
+
+      const img = new Image();
+      img.onload = function () {
+        drawToCanvas("canvas-192", 192, img, useFullBleed);
+        drawToCanvas("canvas-512", 512, img, useFullBleed);
+        setLoading(false);
+      };
+      img.onerror = function () {
+        setLoading(false);
+        Swal.fire({
+          icon: "error",
+          title: "Gagal Merender SVG",
+          text: "Struktur SVG tidak dapat ditukar kepada imej PNG.",
+          confirmButtonColor: "#3b82f6"
+        });
+      };
+      img.src = encodedDataUri;
+    }
+
+    function drawToCanvas(canvasId, dimension, imageElement, fillBackground) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, dimension, dimension);
+
+      if (fillBackground) {
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(0, 0, dimension, dimension);
+      }
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(imageElement, 0, 0, dimension, dimension);
+    }
+
+    /**
+     * Memuat turun satu fail PNG daripada elemen Canvas
+     */
+    function downloadSingleCanvas(canvasId, fileName, suppressToast) {
+      const canvas = document.getElementById(canvasId);
+      canvas.toBlob(function (blob) {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+
+        if (!suppressToast) {
+          showToast("Dimuat turun: " + fileName);
+        }
+      }, "image/png");
+    }
+
+    /**
+     * Memuat turun icon-192.png dan icon-512.png secara berturutan
+     */
+    function downloadBothIcons() {
+      downloadSingleCanvas("canvas-192", "icon-192.png", true);
+      setTimeout(function () {
+        downloadSingleCanvas("canvas-512", "icon-512.png", true);
+        showToast("Kedua-dua ikon PNG siap dimuat turun!");
+      }, 350);
+    }
+  </script>
+</body>
+</html>

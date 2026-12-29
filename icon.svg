@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Ikon Aplikasi e-BLSNRP PKD Tangkak">
+  <defs>
+    
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+
+    
+    <linearGradient id="heartGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e" />
+      <stop offset="100%" stop-color="#e11d48" />
+    </linearGradient>
+
+    
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#020617" flood-opacity="0.45" />
+    </filter>
+  </defs>
+
+  
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bgGrad)" />
+
+  
+  <rect x="20" y="20" width="472" height="472" rx="94" fill="none" stroke="#3b82f6" stroke-width="6" stroke-opacity="0.4" />
+
+  
+  <path d="M 256 362
+       C 256 362 114 278 114 188
+       C 114 139 153 104 198 104
+       C 226 104 246 118 256 138
+       C 266 118 286 104 314 104
+       C 359 104 398 139 398 188
+       C 398 278 256 362 256 362 Z" fill="url(#heartGrad)" filter="url(#softShadow)" />
+
+  
+  <path d="M 148 226
+       L 202 226
+       L 220 178
+       L 246 276
+       L 274 156
+       L 296 244
+       L 312 226
+       L 364 226" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+
+  
+  <rect x="122" y="394" width="268" height="60" rx="30" fill="#3b82f6" filter="url(#softShadow)" />
+  <text x="256" y="435" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="31" font-weight="700" letter-spacing="1.5" fill="#ffffff">e-BLSNRP</text>
+</svg>

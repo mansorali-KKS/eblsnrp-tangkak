@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+  <meta name="description" content="Pelancar Rasmi Sistem Pemantauan Pintar Kelayakan BLS & NRP (e-BLSNRP) bagi 6 Klinik Kesihatan di bawah Pejabat Kesihatan Daerah Tangkak.">
+  <meta name="theme-color" content="#1e293b">
+
+  <!-- Konfigurasi PWA & Keserasian iOS / Android -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="e-BLSNRP">
+
+  <title>e-BLSNRP PKD Tangkak — Pelancar Sistem Pemantauan BLS & NRP</title>
+
+  <!-- Stack Teknologi: Bootstrap 5.3 CSS & Bootstrap Icons Sahaja -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <!-- Gaya Modular Tempatan -->
+  <link href="./styles.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ========================================================================
+       1. LOADING OVERLAY WAJIB (Bootstrap Spinner, rgba(), z-index: 10000)
+       ======================================================================== -->
+  <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
+    <div class="loading-box">
+      <div class="spinner-border text-primary mb-3" role="status">
+        <span class="visually-hidden">Sedang memuatkan...</span>
+      </div>
+      <div id="loading-message" class="fw-semibold text-dark small">
+        Memuatkan Pelancar e-BLSNRP PKD Tangkak...
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       2. TOPBAR TETAP (BAHAGIAN ATAS)
+       ======================================================================== -->
+  <header class="app-topbar">
+    <div class="d-flex align-items-center gap-2">
+      <!-- Butang Menu Offcanvas (Telefon Pintar: < 768px) -->
+      <button
+        type="button"
+        class="btn btn-light border btn-sm d-inline-flex d-md-none align-items-center justify-content-center"
+        data-bs-toggle="offcanvas"
+        data-bs-target="#mobileSidebar"
+        aria-controls="mobileSidebar"
+        aria-label="Buka Menu Navigasi"
+      >
+        <i class="bi bi-list fs-5"></i>
+      </button>
+
+      <!-- Butang Toggle Collapse Sidebar (Tablet & Desktop: >= 768px) -->
+      <button
+        type="button"
+        id="btn-toggle-sidebar"
+        class="btn btn-light border btn-sm d-none d-md-inline-flex align-items-center justify-content-center"
+        title="Kecilkan / Besarkan Menu Sisi"
+        aria-label="Togol Menu Sisi"
+      >
+        <i class="bi bi-layout-sidebar-inset fs-6"></i>
+      </button>
+
+      <!-- Identiti Aplikasi -->
+      <div class="topbar-brand-icon ms-1">
+        <i class="bi bi-heart-pulse-fill text-danger fs-5"></i>
+      </div>
+      <div>
+        <div class="topbar-title">e-BLSNRP PKD Tangkak</div>
+        <div class="topbar-subtitle d-none d-sm-block">Unit Kesihatan Primer • 6 Klinik Kesihatan</div>
+      </div>
+    </div>
+
+    <!-- Kumpulan Tindakan Kanan Topbar -->
+    <div class="d-flex align-items-center gap-2">
+      <!-- Lencana Status Rangkaian -->
+      <span id="network-status-badge" class="badge rounded-pill text-bg-success d-none d-sm-inline-flex align-items-center gap-1">
+        <i class="bi bi-wifi"></i><span>Dalam Talian</span>
+      </span>
+
+      <!-- Butang Pasang Aplikasi (PWA) -->
+      <button
+        type="button"
+        id="btn-topbar-install"
+        class="btn btn-outline-primary btn-sm fw-semibold d-inline-flex align-items-center gap-1"
+        onclick="triggerPwaInstall()"
+      >
+        <i class="bi bi-download"></i>
+        <span class="d-none d-md-inline">Pasang App</span>
+      </button>
+
+      <!-- Butang Lancar Pantas ke WebApp /exec -->
+      <button
+        type="button"
+        class="btn btn-primary btn-sm fw-semibold d-inline-flex align-items-center gap-1"
+        onclick="launchMainWebApp(false)"
+      >
+        <i class="bi bi-box-arrow-in-right"></i>
+        <span>Log Masuk</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       3. SIDEBAR TETAP (DESKTOP: FIXED | TABLET: COLLAPSE)
+       ======================================================================== -->
+  <aside class="app-sidebar" aria-label="Navigasi Utama">
+    <div>
+      <div class="sidebar-section-label">Menu Pelancar</div>
+      <ul class="sidebar-nav">
+        <li class="nav-item">
+          <a href="#dashboard" class="nav-link active js-nav-link" data-section="section-dashboard" title="Papan Pemuka Pelancar">
+            <i class="bi bi-speedometer2"></i>
+            <span class="nav-text">Papan Pemuka</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#semakan" class="nav-link js-nav-link" data-section="section-wizard" title="Semak Tarikh Luput Sijil">
+            <i class="bi bi-calculator"></i>
+            <span class="nav-text">Semak Luput Sijil</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#fasiliti" class="nav-link js-nav-link" data-section="section-facilities" title="Direktori 6 Klinik Kesihatan">
+            <i class="bi bi-hospital"></i>
+            <span class="nav-text">Direktori 6 KK</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#panduan" class="nav-link js-nav-link" data-section="section-guide" title="Panduan Pemasangan & SOP">
+            <i class="bi bi-phone-flip"></i>
+            <span class="nav-text">Panduan & SOP</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-section-label mt-2">Pautan Pantas</div>
+      <ul class="sidebar-nav">
+        <li class="nav-item">
+          <a href="javascript:void(0)" class="nav-link" onclick="launchMainWebApp(false)" title="Buka Sistem Utama e-BLSNRP">
+            <i class="bi bi-rocket-takeoff-fill text-info"></i>
+            <span class="nav-text">Buka Sistem Utama</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="javascript:void(0)" class="nav-link" onclick="openOfficialPortal()" title="Portal Google Sites MOH">
+            <i class="bi bi-globe2"></i>
+            <span class="nav-text">Portal Google Sites</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-text">
+        <div class="fw-semibold text-light">PKD Tangkak • 2027</div>
+        <div>Versi Pelancar PWA 1.0</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========================================================================
+       4. OFFCANVAS SIDEBAR (TELEFON PINTAR / MOBILE: < 768px)
+       ======================================================================== -->
+  <div
+    class="offcanvas offcanvas-start offcanvas-sidebar"
+    tabindex="-1"
+    id="mobileSidebar"
+    aria-labelledby="mobileSidebarLabel"
+  >
+    <div class="offcanvas-header">
+      <div class="d-flex align-items-center gap-2">
+        <img src="./icon.svg" alt="Ikon e-BLSNRP" width="34" height="34" class="rounded-2">
+        <div>
+          <h5 class="offcanvas-title fs-6 fw-bold mb-0 text-white" id="mobileSidebarLabel">e-BLSNRP Tangkak</h5>
+          <div class="small text-secondary">Pelancar Mudah Alih</div>
+        </div>
+      </div>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
+    </div>
+
+    <div class="offcanvas-body p-0 d-flex flex-column justify-content-between">
+      <div>
+        <div class="sidebar-section-label">Menu Pelancar</div>
+        <ul class="sidebar-nav">
+          <li class="nav-item">
+            <a href="#dashboard" class="nav-link active js-nav-link" data-section="section-dashboard">
+              <i class="bi bi-speedometer2"></i>
+              <span>Papan Pemuka</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#semakan" class="nav-link js-nav-link" data-section="section-wizard">
+              <i class="bi bi-calculator"></i>
+              <span>Semak Luput Sijil</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#fasiliti" class="nav-link js-nav-link" data-section="section-facilities">
+              <i class="bi bi-hospital"></i>
+              <span>Direktori 6 KK</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#panduan" class="nav-link js-nav-link" data-section="section-guide">
+              <i class="bi bi-phone-flip"></i>
+              <span>Panduan & SOP</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="sidebar-section-label mt-2">Tindakan Segera</div>
+        <div class="px-3 d-grid gap-2">
+          <button type="button" class="btn btn-primary fw-semibold" onclick="launchMainWebApp(false)">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Log Masuk Sistem Utama
+          </button>
+          <button type="button" class="btn btn-outline-light btn-sm" onclick="triggerPwaInstall()">
+            <i class="bi bi-download me-2"></i>Pasang Ikon ke Skrin Utama
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm text-light border-secondary" onclick="openOfficialPortal()">
+            <i class="bi bi-globe2 me-2"></i>Portal Rasmi Google Sites
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div>© 2027 Unit Kesihatan Primer PKD Tangkak</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       5. RUANG KANDUNGAN UTAMA (MAIN CONTENT — SINGLE PAGE APPLICATION)
+       ======================================================================== -->
+  <main class="app-main">
+    <div class="container-fluid px-0">
+
+      <!-- ====================================================================
+           SEKSYEN 1: PAPAN PEMUKA PELANCAR (DASHBOARD)
+           ==================================================================== -->
+      <section id="section-dashboard" class="spa-section">
+
+        <!-- Kad Hero Pelancar Utama -->
+        <div class="hero-launcher-card mb-4">
+          <div class="row align-items-center g-4">
+            <div class="col-12 col-lg-8">
+              <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-3 mb-3">
+                <img src="./icon.svg" alt="Logo Aplikasi e-BLSNRP PKD Tangkak" class="hero-app-icon">
+                <div>
+                  <span class="badge text-bg-primary mb-2">
+                    <i class="bi bi-shield-check me-1"></i>Inovasi Digital Kesihatan Primer • PKD Tangkak
+                  </span>
+                  <h1 class="h4 fw-bold mb-1">Sistem Pemantauan Pintar Kelayakan BLS & NRP</h1>
+                  <div class="small text-light opacity-75">
+                    Pangkalan Data Berpusat Enam (6) Klinik Kesihatan Induk & Klinik Desa Seliaan Daerah Tangkak
+                  </div>
+                </div>
+              </div>
+
+              <div id="pwa-status-text" class="small text-info mb-3">
+                <i class="bi bi-phone me-1"></i>Menyokong pemasangan pantas pada Android, iPhone & Komputer
+              </div>
+
+              <!-- Butang Tindakan Utama -->
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-primary px-4 py-2 fw-semibold" onclick="launchMainWebApp(false)">
+                  <i class="bi bi-box-arrow-in-right me-2"></i>Log Masuk / Daftar Anggota
+                </button>
+                <button type="button" class="btn btn-outline-light px-3 py-2 fw-semibold" onclick="triggerPwaInstall()">
+                  <i class="bi bi-plus-square me-2"></i>Pasang ke Skrin Utama
+                </button>
+                <button type="button" class="btn btn-dark border-secondary px-3 py-2 d-none d-md-inline-flex align-items-center" onclick="launchMainWebApp(true)" title="Buka dalam tab pelayar baharu">
+                  <i class="bi bi-box-arrow-up-right me-2"></i>Tab Baharu
+                </button>
+              </div>
+            </div>
+
+            <!-- Panel Info Ringkas Kanan -->
+            <div class="col-12 col-lg-4">
+              <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-50">
+                <div class="fw-semibold small text-white mb-2">
+                  <i class="bi bi-info-circle-fill text-primary me-1"></i>Kenapa Guna Pelancar Ini?
+                </div>
+                <ul class="small text-light opacity-75 mb-0 ps-3">
+                  <li class="mb-1">Paparan skrin penuh tanpa gangguan <em>double scrollbar</em>.</li>
+                  <li class="mb-1">Ikon aplikasi terus pada skrin telefon pintar anggota.</li>
+                  <li class="mb-0">Muat naik bukti sijil PDF / JPG / PNG dengan lancar.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Statistic Cards Wajib (Bootstrap Icon, Warna Tema, Jumlah, Tajuk) -->
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card d-flex align-items-center gap-3">
+              <div class="stat-icon-box theme-primary">
+                <i class="bi bi-hospital-fill"></i>
+              </div>
+              <div>
+                <div class="stat-value">6 KK Induk</div>
+                <div class="stat-label">Liputan Penuh + KD Seliaan</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card d-flex align-items-center gap-3">
+              <div class="stat-icon-box theme-success">
+                <i class="bi bi-patch-check-fill"></i>
+              </div>
+              <div>
+                <div class="stat-value">2 Tahun</div>
+                <div class="stat-label">Tempoh Sah Sijil BLS & NRP</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card d-flex align-items-center gap-3">
+              <div class="stat-icon-box theme-warning">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+              </div>
+              <div>
+                <div class="stat-value">6 Bulan</div>
+                <div class="stat-label">Amaran Awal Hampir Luput</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card d-flex align-items-center gap-3">
+              <div class="stat-icon-box theme-danger">
+                <i class="bi bi-file-earmark-medical-fill"></i>
+              </div>
+              <div>
+                <div class="stat-value">Maks 5 MB</div>
+                <div class="stat-label">Bukti Sijil PDF / JPG / PNG</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Fasiliti & Pintasan Modul -->
+        <div class="row g-4">
+          <div class="col-12 col-xl-8">
+            <div class="app-card p-3 p-md-4 h-100">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                  <h2 class="h6 fw-bold mb-0">Liputan 6 Klinik Kesihatan Daerah Tangkak</h2>
+                  <div class="small text-muted">Anggota Klinik Desa mendaftar di bawah Klinik Kesihatan induk masing-masing</div>
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="navigateSection('section-facilities')">
+                  <i class="bi bi-table me-1"></i>Jadual Penuh
+                </button>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-12 col-md-6 col-lg-4">
+                  <div class="facility-card">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="badge text-bg-light border">KK-PYM</span>
+                      <span class="small text-success fw-semibold"><i class="bi bi-circle-fill me-1" style="font-size:0.5rem;"></i>Aktif</span>
+                    </div>
+                    <div class="fw-bold">KK Payamas</div>
+                    <div class="small text-muted">Termasuk KD seliaan Payamas</div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                  <div class="facility-card">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="badge text-bg-light border">KK-SM</span>
+                      <span class="small text-success fw-semibold"><i class="bi bi-circle-fill me-1" style="font-size:0.5rem;"></i>Aktif</span>
+                    </div>
+                    <div class="fw-bold">KK Sungai Mati</div>
+                    <div class="small text-muted">Termasuk KD seliaan Sungai Mati</div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                  <div class="facility-card">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="badge text-bg-light border">KK-BG</span>
+                      <span class="small text-success fw-semibold"><i class="bi bi-circle-fill me-1" style="font-size:0.5rem;"></i>Aktif</span>
+                    </div>
+                    <div class="fw-bold">KK Bukit Gambir</div>
+                    <div class="small text-muted">Termasuk KD seliaan Bukit Gambir</div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                  <div class="facility-card">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="badge text-bg-light border">KK-SGL</span>
+                      <span class="small text-success fw-semibold"><i class="bi bi-circle-fill me-1" style="font-size:0.5rem;"></i>Aktif</span>
+                    </div>
+                    <div class="fw-bold">KK Sagil</div>
+                    <div class="small text-muted">Termasuk KD seliaan Sagil</div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                  <div class="facility-card">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="badge text-bg-light border">KK-GRK</span>
+                      <span class="small text-success fw-semibold"><i class="bi bi-circle-fill me-1" style="font-size:0.5rem;"></i>Aktif</span>
+                    </div>
+                    <div class="fw-bold">KK Gersik</div>
+                    <div class="small text-muted">Termasuk KD seliaan Gersik</div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                  <div class="facility-card">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="badge text-bg-light border">KK-BS</span>
+                      <span class="small text-success fw-semibold"><i class="bi bi-circle-fill me-1" style="font-size:0.5rem;"></i>Aktif</span>
+                    </div>
+                    <div class="fw-bold">KK Bukit Serampang</div>
+                    <div class="small text-muted">Termasuk KD seliaan Bkt. Serampang</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kad Alat Bantu & Portal Rasmi -->
+          <div class="col-12 col-xl-4">
+            <div class="app-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between">
+              <div>
+                <h2 class="h6 fw-bold mb-1">Alat Semakan Pantas & Rujukan</h2>
+                <p class="small text-muted mb-3">
+                  Semak tarikh luput sijil 2 tahun anda terlebih dahulu atau rujuk panduan pemasangan skrin utama.
+                </p>
+
+                <div class="d-grid gap-2 mb-3">
+                  <button type="button" class="btn btn-outline-primary text-start d-flex align-items-center justify-content-between p-2 px-3" onclick="navigateSection('section-wizard')">
+                    <span><i class="bi bi-calculator me-2"></i>Kalkulator Tarikh Luput Sijil</span>
+                    <i class="bi bi-chevron-right small"></i>
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary text-start d-flex align-items-center justify-content-between p-2 px-3" onclick="showIosInstallGuide()">
+                    <span><i class="bi bi-apple me-2"></i>Cara Pasang di iPhone (Safari)</span>
+                    <i class="bi bi-chevron-right small"></i>
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary text-start d-flex align-items-center justify-content-between p-2 px-3" onclick="openOfficialPortal()">
+                    <span><i class="bi bi-globe2 me-2"></i>Portal Lobi Google Sites MOH</span>
+                    <i class="bi bi-box-arrow-up-right small"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-3 bg-light border small text-secondary">
+                <i class="bi bi-shield-lock-fill text-primary me-1"></i>
+                <strong>Privasi Terjamin:</strong> Pelancar ini tidak menyimpan sebarang No. KP atau kata laluan. Semua pengesahan dibuat terus pada pelayan rasmi sistem.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ====================================================================
+           SEKSYEN 2: BORANG STEP WIZARD (SEMAKAN TARIKH LUPUT SIJIL 2 TAHUN)
+           ==================================================================== -->
+      <section id="section-wizard" class="spa-section d-none">
+        <div class="app-card p-3 p-md-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h2 class="h5 fw-bold mb-1">
+                <i class="bi bi-calculator text-primary me-2"></i>Semakan Pantas Kesahan Sijil BLS & NRP
+              </h2>
+              <div class="small text-muted">
+                Kira tarikh luput 2 tahun dan tarikh amaran awal 6 bulan sebelum memuat naik bukti sijil ke sistem utama.
+              </div>
+            </div>
+            <button type="button" id="btn-wizard-reset" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>Set Semula
+            </button>
+          </div>
+
+          <!-- Penunjuk Langkah Step Wizard -->
+          <div class="wizard-steps mb-4">
+            <div id="wizard-pill-1" class="wizard-step-pill active">
+              <span class="wizard-step-num">1</span>
+              <span>Maklumat Anggota & Kursus</span>
+            </div>
+            <div id="wizard-pill-2" class="wizard-step-pill">
+              <span class="wizard-step-num">2</span>
+              <span>Tarikh & Kiraan 2 Tahun</span>
+            </div>
+            <div id="wizard-pill-3" class="wizard-step-pill">
+              <span class="wizard-step-num">3</span>
+              <span>Rumusan & Muat Naik</span>
+            </div>
+          </div>
+
+          <!-- Borang Step Wizard (Mobile: Bertukar Satu Kolum) -->
+          <form id="wizard-checker-form" onsubmit="return false;" novalidate>
+
+            <!-- LANGKAH 1 (Animasi Fade) -->
+            <div id="wizard-pane-1" class="wizard-pane fade show">
+              <div class="row g-3 mobile-stack">
+                <div class="col-12 col-md-4">
+                  <label for="wiz-jawatan" class="form-label fw-semibold small">Skim Jawatan <span class="text-danger">*</span></label>
+                  <select id="wiz-jawatan" class="form-select" required>
+                    <option value="">-- Pilih Jawatan --</option>
+                    <option value="Pegawai Perubatan">Pegawai Perubatan</option>
+                    <option value="Penolong Pegawai Perubatan">Penolong Pegawai Perubatan</option>
+                    <option value="Jururawat">Jururawat</option>
+                    <option value="Jururawat Masyarakat">Jururawat Masyarakat</option>
+                    <option value="Pembantu Perawatan Kesihatan">Pembantu Perawatan Kesihatan</option>
+                    <option value="Pemandu">Pemandu</option>
+                    <option value="Lain-lain">Lain-lain</option>
+                  </select>
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <label for="wiz-facility" class="form-label fw-semibold small">Klinik Kesihatan Induk <span class="text-danger">*</span></label>
+                  <select id="wiz-facility" class="form-select" required>
+                    <option value="">-- Pilih Klinik Kesihatan --</option>
+                  </select>
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <label for="wiz-course-type" class="form-label fw-semibold small">Jenis Sijil Kursus <span class="text-danger">*</span></label>
+                  <select id="wiz-course-type" class="form-select" required>
+                    <option value="">-- Pilih Jenis Kursus --</option>
+                    <option value="BLS">Basic Life Support (BLS)</option>
+                    <option value="NRP">Neonatal Resuscitation Program (NRP)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- LANGKAH 2 (Animasi Fade) -->
+            <div id="wizard-pane-2" class="wizard-pane fade d-none">
+              <div class="row g-3 mobile-stack align-items-start">
+                <div class="col-12 col-md-5">
+                  <label for="wiz-course-date" class="form-label fw-semibold small">
+                    Tarikh Kursus Pada Sijil <span class="text-danger">*</span>
+                  </label>
+                  <input type="date" id="wiz-course-date" class="form-control" required>
+                  <div class="form-text small">
+                    Pilih tarikh kursus dijalankan untuk melihat kiraan automatik polisi 2 tahun PKD Tangkak.
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-7">
+                  <div id="wiz-result-box" class="p-3 rounded-3 bg-light border d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span class="fw-bold small text-dark">Keputusan Semakan Polisi 2 Tahun:</span>
+                      <span id="wiz-out-status-badge" class="badge text-bg-success">Valid</span>
+                    </div>
+                    <div class="row g-2 small">
+                      <div class="col-6">
+                        <div class="text-muted">Tarikh Kursus:</div>
+                        <div id="wiz-out-course-date" class="fw-semibold">-</div>
+                      </div>
+                      <div class="col-6">
+                        <div class="text-muted">Tarikh Luput (+2 Tahun):</div>
+                        <div id="wiz-out-expiry-date" class="fw-semibold text-primary">-</div>
+                      </div>
+                      <div class="col-6">
+                        <div class="text-muted">Mula Amaran (-6 Bulan):</div>
+                        <div id="wiz-out-warning-date" class="fw-semibold">-</div>
+                      </div>
+                      <div class="col-6">
+                        <div class="text-muted">Kiraan Hari Semasa:</div>
+                        <div id="wiz-out-days-left" class="fw-semibold">-</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- LANGKAH 3 (Animasi Fade) -->
+            <div id="wizard-pane-3" class="wizard-pane fade d-none">
+              <div class="p-3 p-md-4 rounded-3 bg-light border mb-3">
+                <h3 class="h6 fw-bold mb-2">
+                  <i class="bi bi-clipboard2-check text-success me-2"></i>Rumusan Semakan Kelayakan Anda
+                </h3>
+                <div id="wiz-summary-text" class="small text-dark mb-3"></div>
+                <div class="alert alert-primary small mb-0 py-2">
+                  <i class="bi bi-cloud-upload me-2"></i>
+                  Sediakan salinan bukti sijil (<strong>PDF, JPG, atau PNG</strong> bersaiz maksimum <strong>5 MB</strong>) dan klik butang di bawah untuk log masuk serta menghantar rekod rasmi anda.
+                </div>
+              </div>
+            </div>
+
+            <!-- Bar Butang Navigasi Step Wizard (Previous & Next) -->
+            <hr class="my-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <button type="button" id="btn-wizard-prev" class="btn btn-outline-secondary d-none">
+                <i class="bi bi-arrow-left me-1"></i>Sebelumnya (Previous)
+              </button>
+
+              <div class="ms-auto d-flex flex-wrap gap-2">
+                <button type="button" id="btn-wizard-next" class="btn btn-primary fw-semibold px-4">
+                  Seterusnya (Next)<i class="bi bi-arrow-right ms-1"></i>
+                </button>
+                <button type="button" id="btn-wizard-launch" class="btn btn-success fw-semibold px-4 d-none" onclick="launchMainWebApp(false)">
+                  <i class="bi bi-box-arrow-in-right me-2"></i>Log Masuk & Muat Naik Sijil Sekarang
+                </button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SEKSYEN 3: JADUAL DIREKTORI 6 KLINIK KESIHATAN (SEARCH, SORT, PAGE)
+           ==================================================================== -->
+      <section id="section-facilities" class="spa-section d-none">
+        <div class="app-card p-3 p-md-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h2 class="h5 fw-bold mb-1">
+                <i class="bi bi-hospital text-primary me-2"></i>Direktori Rasmi 6 Klinik Kesihatan Daerah Tangkak
+              </h2>
+              <div class="small text-muted">
+                Senarai kod fasiliti induk bagi pendaftaran anggota klinik kesihatan dan klinik desa seliaan.
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="launchMainWebApp(false)">
+              <i class="bi bi-box-arrow-in-right me-1"></i>Buka Papan Pemuka Utama
+            </button>
+          </div>
+
+          <!-- Bar Carian, Tapisan Zon & Saiz Halaman -->
+          <div class="row g-2 mb-3 mobile-stack">
+            <div class="col-12 col-md-5">
+              <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                <input
+                  type="search"
+                  id="facility-search-input"
+                  class="form-control"
+                  placeholder="Cari nama KK, kod fasiliti atau Klinik Desa..."
+                >
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-7 col-md-4">
+              <select id="facility-zone-filter" class="form-select" aria-label="Tapis mengikut zon">
+                <option value="ALL">Semua Zon Daerah Tangkak (6 KK)</option>
+                <option value="Zon Tangkak">Zon Tangkak (KK Payamas)</option>
+                <option value="Zon Sungai Mati">Zon Sungai Mati</option>
+                <option value="Zon Bukit Gambir">Zon Bukit Gambir</option>
+                <option value="Zon Sagil">Zon Sagil</option>
+                <option value="Zon Gersik">Zon Gersik</option>
+                <option value="Zon Bukit Serampang">Zon Bukit Serampang</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-sm-5 col-md-3">
+              <select id="facility-page-size" class="form-select" aria-label="Bilangan baris setiap halaman">
+                <option value="5">Papar 5 baris</option>
+                <option value="6" selected>Papar Semua (6 KK)</option>
+                <option value="10">Papar 10 baris</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Jadual Responsif (Horizontal Scroll pada Skrin Kecil) -->
+          <div class="table-responsive border rounded-3">
+            <table class="table table-hover table-custom">
+              <thead>
+                <tr>
+                  <th class="sortable-th" onclick="sortFacilitiesBy('id')">
+                    ID <i class="bi bi-arrow-down-up ms-1 small"></i>
+                  </th>
+                  <th class="sortable-th" onclick="sortFacilitiesBy('code')">
+                    Kod <i class="bi bi-arrow-down-up ms-1 small"></i>
+                  </th>
+                  <th class="sortable-th" onclick="sortFacilitiesBy('name')">
+                    Klinik Kesihatan Induk <i class="bi bi-arrow-down-up ms-1 small"></i>
+                  </th>
+                  <th class="sortable-th" onclick="sortFacilitiesBy('kdScope')">
+                    Skop Seliaan Klinik Desa <i class="bi bi-arrow-down-up ms-1 small"></i>
+                  </th>
+                  <th>Status</th>
+                  <th class="text-end">Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="facility-table-body">
+                <!-- Diisi secara dinamik oleh app.js -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Bar Info Rekod & Pagination -->
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+            <div id="facility-table-info" class="small text-muted">Memaparkan 1 – 6 daripada 6 fasiliti induk</div>
+            <nav aria-label="Navigasi halaman jadual fasiliti">
+              <ul id="facility-pagination" class="pagination pagination-sm mb-0"></ul>
+            </nav>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SEKSYEN 4: PANDUAN PEMASANGAN APLIKASI MUDAH ALIH & SOP SIJIL
+           ==================================================================== -->
+      <section id="section-guide" class="spa-section d-none">
+        <div class="row g-4">
+          <div class="col-12 col-lg-6">
+            <div class="app-card p-3 p-md-4 h-100">
+              <h2 class="h6 fw-bold mb-3">
+                <i class="bi bi-phone-fill text-primary me-2"></i>Panduan Pasang Ikon e-BLSNRP ke Telefon Pintar
+              </h2>
+
+              <div class="p-3 rounded-3 bg-light border mb-3">
+                <div class="fw-bold small text-dark mb-1">
+                  <i class="bi bi-android2 text-success me-1"></i>Telefon Pintar Android (Google Chrome)
+                </div>
+                <ol class="small text-secondary mb-2 ps-3">
+                  <li>Tekan butang <strong>"Pasang ke Skrin Utama"</strong> pada papan pemuka pelancar ini.</li>
+                  <li>Jika tiada tetingkap muncul, tekan menu tiga titik <strong>(⋮)</strong> di penjuru atas Chrome dan pilih <strong>"Install app"</strong> atau <strong>"Add to Home screen"</strong>.</li>
+                </ol>
+                <button type="button" class="btn btn-primary btn-sm" onclick="triggerPwaInstall()">
+                  <i class="bi bi-download me-1"></i>Pasang Sekarang
+                </button>
+              </div>
+
+              <div class="p-3 rounded-3 bg-light border">
+                <div class="fw-bold small text-dark mb-1">
+                  <i class="bi bi-apple text-dark me-1"></i>iPhone & iPad (Pelayar Safari)
+                </div>
+                <ol class="small text-secondary mb-2 ps-3">
+                  <li>Buka pautan pelancar ini menggunakan pelayar <strong>Safari</strong>.</li>
+                  <li>Tekan ikon <strong>Share</strong> (<i class="bi bi-box-arrow-up"></i>) pada bar bawah skrin.</li>
+                  <li>Pilih <strong>"Add to Home Screen"</strong> dan tekan <strong>"Add"</strong>.</li>
+                </ol>
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="showIosInstallGuide()">
+                  <i class="bi bi-info-circle me-1"></i>Papar Panduan Visual iOS
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-6">
+            <div class="app-card p-3 p-md-4 h-100">
+              <h2 class="h6 fw-bold mb-3">
+                <i class="bi bi-diagram-3-fill text-primary me-2"></i>Aliran Kerja Pendaftaran & Pengesahan Sijil
+              </h2>
+
+              <div class="d-flex gap-3 mb-3">
+                <span class="badge rounded-pill text-bg-primary align-self-start p-2 px-3">1</span>
+                <div>
+                  <div class="fw-bold small">Daftar Akaun Kendiri / Log Masuk</div>
+                  <div class="small text-muted">Gunakan 12 digit No. Kad Pengenalan tanpa sengkang dan pilih Klinik Kesihatan induk anda.</div>
+                </div>
+              </div>
+
+              <div class="d-flex gap-3 mb-3">
+                <span class="badge rounded-pill text-bg-primary align-self-start p-2 px-3">2</span>
+                <div>
+                  <div class="fw-bold small">Isi Maklumat Kursus & Muat Naik Bukti Sijil</div>
+                  <div class="small text-muted">Pilih jenis kursus (BLS atau NRP), tarikh kursus, penganjur, serta lampirkan fail PDF/JPG/PNG (maksimum 5 MB).</div>
+                </div>
+              </div>
+
+              <div class="d-flex gap-3 mb-4">
+                <span class="badge rounded-pill text-bg-success align-self-start p-2 px-3">3</span>
+                <div>
+                  <div class="fw-bold small">Semakan & Pengesahan Pentadbir PKD</div>
+                  <div class="small text-muted">Permohonan berstatus <em>Pending</em> akan disemak oleh Penyelaras/Pentadbir sebelum disahkan (<em>Approved</em>) ke dalam statistik daerah.</div>
+                </div>
+              </div>
+
+              <div class="d-grid">
+                <button type="button" class="btn btn-primary fw-semibold" onclick="launchMainWebApp(false)">
+                  <i class="bi bi-box-arrow-in-right me-2"></i>Terus ke Skrin Log Masuk Sistem
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       6. BOOTSTRAP MODAL: BUTIRAN FASILITI (MOD BACA SAHAJA .readonly-ui)
+       ======================================================================== -->
+  <div class="modal fade" id="facilityDetailModal" tabindex="-1" aria-labelledby="facilityDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fs-6 fw-bold" id="facilityDetailModalLabel">
+            <i class="bi bi-hospital text-primary me-2"></i>Maklumat Fasiliti Induk (Baca Sahaja)
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Menggunakan kelas CSS .readonly-ui (opacity & pointer-events:none) tanpa atribut disabled -->
+          <div id="modal-fac-form" class="readonly-ui">
+            <div class="row g-3">
+              <div class="col-6">
+                <label for="modal-fac-id" class="form-label small fw-semibold">ID Fasiliti</label>
+                <input type="text" id="modal-fac-id" class="form-control">
+              </div>
+              <div class="col-6">
+                <label for="modal-fac-code" class="form-label small fw-semibold">Kod Fasiliti</label>
+                <input type="text" id="modal-fac-code" class="form-control">
+              </div>
+              <div class="col-12">
+                <label for="modal-fac-name" class="form-label small fw-semibold">Nama Klinik Kesihatan Induk</label>
+                <input type="text" id="modal-fac-name" class="form-control">
+              </div>
+              <div class="col-6">
+                <label for="modal-fac-zone" class="form-label small fw-semibold">Zon Operasi</label>
+                <input type="text" id="modal-fac-zone" class="form-control">
+              </div>
+              <div class="col-6">
+                <label for="modal-fac-status" class="form-label small fw-semibold">Status Rekod</label>
+                <input type="text" id="modal-fac-status" class="form-control">
+              </div>
+              <div class="col-12">
+                <label for="modal-fac-kd" class="form-label small fw-semibold">Liputan Klinik Desa Seliaan</label>
+                <input type="text" id="modal-fac-kd" class="form-control">
+              </div>
+              <div class="col-12">
+                <label for="modal-fac-policy" class="form-label small fw-semibold">Polisi Kesahan Sijil Daerah</label>
+                <input type="text" id="modal-fac-policy" class="form-control">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+          <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="launchMainWebApp(false)">
+            <i class="bi bi-box-arrow-in-right me-1"></i>Log Masuk Fasiliti Ini
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       7. SKRIP LUARAN (HANYA BOOTSTRAP 5 BUNDLE, SWEETALERT2 & VANILLA JS)
+       ======================================================================== -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
