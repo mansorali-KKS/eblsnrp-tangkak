@@ -144,10 +144,10 @@ window.addEventListener("pageshow", function () {
 function escapeHtml(rawValue) {
   if (rawValue === null || rawValue === undefined) return "";
   return String(rawValue)
-    .replace(/&/g, "&")
-    .replace(/</g, "<")
-    .replace(/>/g, ">")
-    .replace(/"/g, """)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
     .replace(/'/g, "'");
 }
 
@@ -164,6 +164,7 @@ function showLoading(message) {
   }
   if (overlay) {
     overlay.classList.remove("d-none");
+    overlay.style.display = "";
   }
 }
 
@@ -171,6 +172,7 @@ function hideLoading() {
   const overlay = document.getElementById("loading-overlay");
   if (overlay) {
     overlay.classList.add("d-none");
+     overlay.style.display = "none";
   }
 }
 
