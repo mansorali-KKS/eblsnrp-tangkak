@@ -16,7 +16,7 @@
    ========================================================================== */
 const LAUNCHER_CONFIG = Object.freeze({
   // Pastikan URL berada di dalam tanda petik "..." dan diakhiri tanda koma (,)
-  WEBAPP_EXEC_URL: "PAUTAN_WEBAPP_EXEC",
+  WEBAPP_EXEC_URL: "https://script.google.com/macros/s/AKfycbwU3awQHwY7rWkbA6eBz74W5nfo2we28VH6twzCZtoiWMA6mqU5iLq8f5Cb_AzUMHli/exec",
 
   // Pautan Portal Lobi Rasmi Google Sites (moh.gov.my)
   OFFICIAL_PORTAL_URL: "https://sites.google.com/moh.gov.my/blspkdtangkak/bls-pkd-tangkak",
